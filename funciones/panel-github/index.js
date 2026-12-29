@@ -35,7 +35,7 @@ function normalizarRuta(relativa, basePath) {
     || limpia.includes('..')
     || limpia.includes('\0')
     || /[\r\n]/.test(limpia)
-    || !limpia.startsWith('datos/')
+    || !(limpia.startsWith('datos/') || limpia === 'web/estilos/estilos.css' || limpia === 'funciones/panel-github/index.js')
     || limpia.length > 240;
   if (maliciosa) throw new Error(`Ruta no permitida: ${relativa}`);
   return basePath ? `${basePath}/${limpia}` : limpia;
