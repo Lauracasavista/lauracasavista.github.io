@@ -471,40 +471,6 @@
       "estado": "disponible",
       "asesor": "Daniel",
       "demo": true
-    },
-    {
-      "ref": "REF-021",
-      "titulo": "Casa prueba en Plaza 2",
-      "tipo": "casa",
-      "operacion": "venta",
-      "precio": 50000,
-      "zona": "Vedado",
-      "municipio": "Plaza de la Revolución",
-      "habitaciones": 2,
-      "banos": 4,
-      "metros": 600,
-      "plantas": 1,
-      "gasCalle": true,
-      "telefonoFijo": true,
-      "cisterna": true,
-      "electricidad": "priorizado",
-      "caracteristicas": [
-        "patio",
-        "terraza",
-        "garaje",
-        "piscina",
-        "dos plantas",
-        "agua las 24 h"
-      ],
-      "descripcion": "Test 01",
-      "fotos": [],
-      "masBuscada": false,
-      "alta": "2026-12-19",
-      "estado": "disponible",
-      "asesor": "Laura Patiño",
-      "whatsapp": "5350524448",
-      "demo": true,
-      "negociable": true
     }
   ]
 }
