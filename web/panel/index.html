@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acceso al panel</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="stylesheet" href="./panel.css">
+</head>
+<body>
+  <main class="acceso">
+    <h1>Panel de la inmobiliaria</h1>
+    <p class="entrada" id="entrada">Este panel es privado. Entra con tu cuenta de administración para consultar y editar el catálogo.</p>
+
+    <div id="acceso-remoto" class="tarjeta">
+      <p>Para entrar al panel usa el mismo correo con el que accedes a tu cuenta de la inmobiliaria. Recibirás un enlace de acceso en ese correo.</p>
+      <p><a class="boton" id="enlace-entrar" href="../cuenta.html?entrar=1&amp;destino=panel">Entrar con correo</a></p>
+      <p id="estado-remoto" class="estado" role="status" aria-live="polite"></p>
+    </div>
+
+    <div id="sesion-cerrada" class="tarjeta sesion-cerrada" hidden>
+      <p><strong>Sesión cerrada.</strong> Puede volver a entrar al panel cuando lo necesite.</p>
+      <button type="button" id="volver-panel">Volver a entrar</button>
+    </div>
+
+    <p class="pie">
+      ¿Problemas para entrar? <a href="./ayuda.html">Ayuda del panel</a>.
+    </p>
+    <p class="pie"><a href="../">Volver al sitio de la inmobiliaria</a></p>
+  </main>
+
+  <script type="module">
+    const params = new URLSearchParams(location.search);
+    const sesionCerrada = params.get('salir') === '1';
+
+    const remoto = document.getElementById('acceso-remoto');
+    const estadoRemoto = document.getElementById('estado-remoto');
+    const cerradaCaja = document.getElementById('sesion-cerrada');
+    const volverPanel = document.getElementById('volver-panel');
+
+    volverPanel.addEventListener('click', () => {
+      location.replace('../cuenta.html?entrar=1&destino=panel');
+    });
+
+    async function iniciarAcceso() {
+      if (sesionCerrada) {
+        estadoRemoto.textContent = 'Sesión cerrada. Puedes volver a entrar con tu correo cuando quieras.';
+        estadoRemoto.dataset.tipo = 'info';
+      }
+      try {
+        const { sesionActual, esAdmin } = await import('../assets/js/cuenta.mjs');
+        const usuario = await sesionActual({ forzar: false });
+        if (usuario) {
+          if (esAdmin(usuario)) {
+            location.replace('./panel.html');
+            return;
+          }
+          estadoRemoto.textContent = 'Esta cuenta no tiene acceso al panel de propiedades. Entra con la cuenta de administración.';
+          estadoRemoto.dataset.tipo = 'error';
+        }
+      } catch {
+        estadoRemoto.textContent = 'No se pudo comprobar la sesión. Vuelve a intentarlo.';
+        estadoRemoto.dataset.tipo = 'error';
+      }
+    }
+
+    iniciarAcceso();
+  </script>
+</body>
+</html>

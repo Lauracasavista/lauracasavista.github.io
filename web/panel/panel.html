@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel de la inmobiliaria</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="stylesheet" href="./panel.css">
+</head>
+<body class="panel-cuerpo">
+  <header class="barra">
+    <div class="barra-marca">
+      <img class="barra-logo" src="../assets/img/favicon.svg" alt="Casa a la Vista" width="320" height="320">
+      <strong class="barra-titulo">Panel de la inmobiliaria</strong>
+      <span id="modo-panel" class="modo-panel" hidden></span>
+      <span id="sesion-repo" class="barra-repo" hidden></span>
+    </div>
+    <div class="barra-acciones">
+      <nav class="barra-nav" aria-label="Panel">
+        <span class="barra-nav__grupo">
+          <a class="ver-sitio" href="../" target="_blank" rel="noopener noreferrer">Ver el sitio ↗</a>
+          <a href="./ayuda.html">Ayuda</a>
+        </span>
+        <span class="barra-nav__separador" aria-hidden="true"></span>
+        <span class="barra-nav__grupo">
+          <button type="button" id="btn-recargar" class="enlace">Recargar</button>
+          <button type="button" id="btn-salir" class="enlace">Salir</button>
+        </span>
+      </nav>
+      <div class="sesion-panel" id="sesion-panel" hidden>
+        <button type="button" class="sesion-panel__boton" id="sesion-panel-boton" aria-expanded="false" aria-haspopup="true" aria-controls="sesion-panel-menu">
+          <span class="sesion-panel__avatar" id="sesion-panel-avatar" aria-hidden="true">C</span>
+          <span class="sesion-panel__texto">
+            <strong class="sesion-panel__nombre" id="sesion-panel-nombre"></strong>
+            <span class="sesion-panel__correo" id="sesion-panel-correo"></span>
+          </span>
+          <svg class="sesion-panel__flecha" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <ul class="sesion-panel__menu" id="sesion-panel-menu" hidden>
+          <li><a href="../cuenta.html">Configuración de la cuenta</a></li>
+          <li><a href="../" target="_blank" rel="noopener noreferrer">Ver el sitio</a></li>
+          <li><a href="./ayuda.html">Ayuda del panel</a></li>
+          <li><button type="button" id="sesion-panel-salir">Cerrar sesión</button></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <main class="panel">
+    <p id="estado-panel" class="estado-panel" role="status" aria-live="polite">Cargando el catálogo…</p>    <p id="zona-reintentar" hidden>
+      <button type="button" id="btn-reintentar">Volver a intentar</button>
+    </p>
+
+    <section id="vista-lista" class="vista" hidden aria-labelledby="titulo-lista">
+      <div class="lista-cabecera">
+        <div>
+          <h1 id="titulo-lista">Inmuebles</h1>
+        </div>
+        <button type="button" id="btn-nuevo">Nuevo inmueble</button>
+      </div>
+
+      <div class="filtros-panel">
+        <div class="campo">
+          <label for="buscar">Buscar</label>
+          <input id="buscar" type="search" placeholder="Título, zona o ID" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="filtro-estado">Estado</label>
+          <select id="filtro-estado">
+            <option value="">Todos</option>
+            <option value="disponible">Disponible</option>
+            <option value="reservado">Reservado</option>
+            <option value="vendido">Vendido</option>
+          </select>
+        </div>
+      </div>
+
+      <p id="resumen-lista" class="resumen" role="status" aria-live="polite"></p>
+      <ul id="lista-inmuebles" class="lista"></ul>
+    </section>
+
+    <section id="vista-form" class="vista" hidden aria-labelledby="form-titulo">
+      <div class="form-cabecera">
+        <h1 id="form-titulo">Inmueble</h1>
+        <button type="button" id="btn-volver" class="enlace">Volver a la lista</button>
+      </div>
+
+      <form id="form-inmueble" novalidate>
+        <fieldset class="bloque">
+          <legend>Datos del inmueble</legend>
+          <div class="rejilla">
+            <div class="campo">
+              <label for="f-ref">ID</label>
+              <input id="f-ref" name="ref" type="text" placeholder="001" autocomplete="off" spellcheck="false" required>
+            </div>
+            <div class="campo campo-ancho">
+              <label for="f-titulo">Título</label>
+              <input id="f-titulo" name="titulo" type="text" required>
+            </div>
+            <div class="campo">
+              <label for="f-tipo">Tipo</label>
+              <select id="f-tipo" name="tipo"></select>
+            </div>
+            <div class="campo">
+              <label for="f-operacion">Operación</label>
+              <select id="f-operacion" name="operacion">
+                <option value="venta">Venta</option>
+                <option value="alquiler">Alquiler</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="f-precio">Precio (USD)</label>
+              <input id="f-precio" name="precio" type="number" min="1" step="1" inputmode="numeric" required>
+            </div>
+            <div class="campo">
+              <label for="f-estado">Estado</label>
+              <select id="f-estado" name="estado">
+                <option value="disponible">Disponible</option>
+                <option value="reservado">Reservado</option>
+                <option value="vendido">Vendido</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="f-municipio">Municipio</label>
+              <select id="f-municipio" name="municipio" required></select>
+            </div>
+            <div class="campo">
+              <label for="f-zona">Barrio / zona</label>
+              <select id="f-zona" name="zona" required></select>
+            </div>
+            <div class="campo">
+              <label for="f-habitaciones">Habitaciones</label>
+              <input id="f-habitaciones" name="habitaciones" type="number" min="0" step="1" inputmode="numeric">
+            </div>
+            <div class="campo">
+              <label for="f-banos">Baños</label>
+              <input id="f-banos" name="banos" type="number" min="0" step="1" inputmode="numeric">
+            </div>
+            <div class="campo">
+              <label for="f-metros">Metros cuadrados</label>
+              <input id="f-metros" name="metros" type="number" min="0" step="1" inputmode="numeric">
+            </div>
+            <div class="campo">
+              <label for="f-plantas">Plantas</label>
+              <input id="f-plantas" name="plantas" type="number" min="0" step="1" inputmode="numeric">
+            </div>
+            <div class="campo">
+              <label for="f-electricidad">Electricidad en la zona</label>
+              <select id="f-electricidad" name="electricidad">
+                <option value="estable">Estable</option>
+                <option value="frecuentes">Cortes frecuentes</option>
+                <option value="constantes">Apagones constantes</option>
+                <option value="priorizado">Circuito priorizado</option>
+              </select>
+            </div>
+            <label class="casilla" for="f-gas">
+              <input id="f-gas" name="gasCalle" type="checkbox">
+              <span>Gas de la calle</span>
+            </label>
+            <label class="casilla" for="f-telefono">
+              <input id="f-telefono" name="telefonoFijo" type="checkbox">
+              <span>Teléfono fijo</span>
+            </label>
+            <label class="casilla" for="f-cisterna">
+              <input id="f-cisterna" name="cisterna" type="checkbox">
+              <span>Cisterna propia</span>
+            </label>
+            <div class="campo">
+              <label for="f-asesor">Asesor</label>
+              <input id="f-asesor" name="asesor" type="text" value="Laura Patiño" required>
+            </div>
+            <div class="campo">
+              <label for="f-whatsapp">WhatsApp del asesor</label>
+              <input id="f-whatsapp" name="whatsapp" type="tel" inputmode="tel" value="5350524448" placeholder="5350524448" required>
+            </div>
+            <div class="campo">
+              <label for="f-alta">Fecha de publicación</label>
+              <input id="f-alta" name="alta" type="date">
+            </div>
+            <fieldset class="bloque campo-ancho">
+              <legend>Características</legend>
+              <div id="f-caracteristicas" class="casillas-rejilla"></div>
+              <div class="campo">
+                <label for="f-caracteristicas-otras">Otras características (separadas por comas)</label>
+                <input id="f-caracteristicas-otras" name="caracteristicasOtras" type="text" placeholder="chimenea, estudio">
+              </div>
+            </fieldset>
+            <div class="campo campo-ancho">
+              <label for="f-descripcion">Descripción</label>
+              <textarea id="f-descripcion" name="descripcion" rows="5" required></textarea>
+            </div>
+            <label class="casilla campo-ancho" for="f-masbuscada">
+              <input id="f-masbuscada" name="masBuscada" type="checkbox">
+              <span>Mostrar en «Las más destacadas»</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="bloque">
+          <legend>Ficha ampliada (opcional)</legend>
+          <p class="ayuda">Son datos opcionales. Si los deja vacíos, no se muestran en la ficha.</p>
+          <div class="rejilla">
+            <div class="campo">
+              <label for="f-anio">Año de construcción</label>
+              <input id="f-anio" name="anioConstruccion" type="number" min="1500" max="2100" step="1" inputmode="numeric" placeholder="Ej.: 1950">
+            </div>
+            <div class="campo">
+              <label for="f-documentos">Documentos</label>
+              <input id="f-documentos" name="documentos" type="text" placeholder="Propiedad, usufructo, en trámite…">
+            </div>
+            <div class="campo">
+              <label for="f-forma-pago">Forma de pago</label>
+              <input id="f-forma-pago" name="formaPago" type="text" placeholder="Efectivo, transferencia, a convenir…">
+            </div>
+            <label class="casilla" for="f-negociable">
+              <input id="f-negociable" name="negociable" type="checkbox">
+              <span>Precio negociable</span>
+            </label>
+            <div class="campo">
+              <label for="f-video">Video (dirección web)</label>
+              <input id="f-video" name="video" type="url" placeholder="https://… (YouTube, Vimeo o MP4)">
+            </div>
+            <div class="campo">
+              <label for="f-plano">Plano (dirección web)</label>
+              <input id="f-plano" name="plano" type="url" placeholder="https://… (PDF o imagen)">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="bloque">
+          <legend>Fotos</legend>
+          <p class="ayuda">Al subirlas se reducen y se les quitan los metadatos, incluidos el GPS y la fecha. La primera foto es la principal.</p>
+          <div class="campo">
+            <label for="f-fotos">Añadir fotos</label>
+            <input id="f-fotos" name="fotos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          </div>
+          <ul id="fotos-lista" class="fotos-lista"></ul>
+          <p id="fotos-vacio" class="fotos-vacio" hidden>Todavía no hay fotos. Añade al menos una para que la ficha se vea completa.</p>
+        </fieldset>
+
+        <div id="errores-validacion" class="errores" role="alert" hidden></div>
+
+        <div class="barra-guardar">
+          <button type="submit" id="btn-guardar">Guardar</button>
+          <button type="button" id="btn-vendido">Marcar vendido</button>
+          <button type="button" id="btn-borrar" class="peligro">Borrar inmueble</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script type="module" src="./panel.mjs"></script>
+</body>
+</html>
